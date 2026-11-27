@@ -373,15 +373,24 @@
   aviso.textContent = "A testar ligação ao Supabase...";
   document.body.appendChild(aviso);
 
-  const { data, error } = await supabaseClient
-    .from("products")
-    .select("id")
-    .limit(1);
+  try {
+    if (typeof supabaseClient === "undefined") {
+      throw new Error("O ficheiro config.js não foi carregado.");
+    }
 
-  if (error) {
-    aviso.textContent = "Erro na ligação: " + error.message;
-  } else {
-    aviso.textContent = "Ligação ao Supabase conseguida! Produtos encontrados: " + data.length;
+    const { data, error } = await supabaseClient
+      .from("products")
+      .select("id")
+      .limit(1)
+      .abortSignal(AbortSignal.timeout(10000));
+
+    if (error) throw error;
+
+    aviso.textContent =
+      "Ligação conseguida! Produtos encontrados: " + data.length;
+
+  } catch (error) {
+    aviso.textContent = "Erro: " + error.message;
   }
 })();
 </script>
