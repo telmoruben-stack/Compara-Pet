@@ -1,0 +1,368 @@
+
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#176B45">
+  <meta name="description" content="ComparaPet — compara preços de produtos para animais em Portugal.">
+  <title>ComparaPet — O melhor preço para quem mais ama</title>
+
+  <style>
+    :root {
+      --green: #176B45;
+      --green-light: #eaf4ee;
+      --orange: #F08A36;
+      --dark: #20342a;
+      --muted: #718078;
+      --bg: #f7f9f7;
+      --white: #ffffff;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--dark);
+      background: var(--bg);
+    }
+
+    header {
+      background: var(--white);
+      padding: 18px 6%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid #e8eee9;
+    }
+
+    .logo {
+      color: var(--green);
+      font-size: 25px;
+      font-weight: 800;
+      text-decoration: none;
+    }
+
+    .logo span { color: var(--orange); }
+
+    .header-note {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .hero {
+      background: var(--green);
+      color: white;
+      text-align: center;
+      padding: 58px 18px 64px;
+    }
+
+    .hero h1 {
+      font-size: clamp(30px, 6vw, 48px);
+      margin: 0 0 14px;
+    }
+
+    .hero p {
+      font-size: 17px;
+      line-height: 1.5;
+      margin: 0 auto 25px;
+      max-width: 560px;
+      color: #e4f1e8;
+    }
+
+    .search {
+      display: flex;
+      max-width: 590px;
+      margin: auto;
+      background: white;
+      border-radius: 12px;
+      padding: 6px;
+      gap: 6px;
+    }
+
+    .search input {
+      flex: 1;
+      min-width: 0;
+      border: 0;
+      outline: 0;
+      padding: 13px;
+      font-size: 15px;
+    }
+
+    .search button {
+      background: var(--orange);
+      color: white;
+      border: 0;
+      border-radius: 9px;
+      padding: 0 20px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    main {
+      max-width: 1100px;
+      margin: 35px auto;
+      padding: 0 18px;
+    }
+
+    .section-title {
+      font-size: 23px;
+      margin: 0 0 18px;
+    }
+
+    .categories {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
+      gap: 12px;
+      margin-bottom: 38px;
+    }
+
+    .category {
+      border: 1px solid #e5ece6;
+      background: white;
+      border-radius: 13px;
+      padding: 17px 8px;
+      text-align: center;
+      cursor: pointer;
+      color: var(--dark);
+      font-size: 14px;
+    }
+
+    .category .emoji {
+      display: block;
+      font-size: 27px;
+      margin-bottom: 8px;
+    }
+
+    .category.active {
+      border: 2px solid var(--green);
+      background: var(--green-light);
+      color: var(--green);
+      font-weight: bold;
+    }
+
+    .demo-notice {
+      background: #fff5e9;
+      border: 1px solid #f8d7b6;
+      color: #81501f;
+      border-radius: 10px;
+      padding: 13px 15px;
+      font-size: 13px;
+      line-height: 1.5;
+      margin-bottom: 20px;
+    }
+
+    .products {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 17px;
+    }
+
+    .product {
+      background: white;
+      border: 1px solid #e8eee9;
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .product-icon {
+      background: var(--green-light);
+      border-radius: 12px;
+      min-height: 120px;
+      display: grid;
+      place-items: center;
+      font-size: 53px;
+      margin-bottom: 15px;
+    }
+
+    .product h3 {
+      font-size: 17px;
+      margin: 0 0 8px;
+    }
+
+    .product p {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0 0 12px;
+    }
+
+    .demo-price {
+      color: var(--green);
+      font-size: 14px;
+      font-weight: bold;
+    }
+
+    .empty {
+      display: none;
+      color: var(--muted);
+      padding: 25px 0;
+    }
+
+    footer {
+      text-align: center;
+      padding: 28px 15px;
+      color: var(--muted);
+      font-size: 13px;
+      border-top: 1px solid #e8eee9;
+      margin-top: 45px;
+    }
+
+    @media (max-width: 520px) {
+      header { padding: 15px 18px; }
+      .header-note { font-size: 11px; }
+      .hero { padding: 45px 16px 50px; }
+      .search button { padding: 0 13px; }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <a class="logo" href="#">🐾 Compara<span>Pet</span></a>
+    <div class="header-note">Portugal · Produtos para animais</div>
+  </header>
+
+  <section class="hero">
+    <h1>O melhor preço para quem mais ama.</h1>
+    <p>Encontra e compara produtos para os teus animais num só lugar.</p>
+
+    <div class="search">
+      <input id="searchInput" type="search"
+        placeholder="Ex.: ração para cão, areia para gato...">
+      <button onclick="searchProducts()">Pesquisar</button>
+    </div>
+  </section>
+
+  <main>
+    <h2 class="section-title">Escolhe o teu animal</h2>
+
+    <div class="categories">
+      <button class="category active" data-animal="todos" onclick="filterAnimal('todos', this)">
+        <span class="emoji">🐾</span>Todos
+      </button>
+      <button class="category" data-animal="cão" onclick="filterAnimal('cão', this)">
+        <span class="emoji">🐶</span>Cães
+      </button>
+      <button class="category" data-animal="gato" onclick="filterAnimal('gato', this)">
+        <span class="emoji">🐱</span>Gatos
+      </button>
+      <button class="category" data-animal="ave" onclick="filterAnimal('ave', this)">
+        <span class="emoji">🐦</span>Aves
+      </button>
+      <button class="category" data-animal="peixe" onclick="filterAnimal('peixe', this)">
+        <span class="emoji">🐠</span>Peixes
+      </button>
+      <button class="category" data-animal="roedor" onclick="filterAnimal('roedor', this)">
+        <span class="emoji">🐹</span>Roedores
+      </button>
+      <button class="category" data-animal="réptil" onclick="filterAnimal('réptil', this)">
+        <span class="emoji">🦎</span>Répteis
+      </button>
+    </div>
+
+    <h2 class="section-title">Produtos em destaque</h2>
+
+    <div class="demo-notice">
+      <strong>Versão de demonstração:</strong> os produtos abaixo são exemplos
+      ilustrativos. Ainda não existem preços reais nem lojas ligadas à plataforma.
+    </div>
+
+    <div class="products" id="products">
+      <article class="product" data-animal="cão" data-name="ração seca para cão">
+        <div class="product-icon">🐶</div>
+        <h3>Ração seca para cão</h3>
+        <p>Exemplo de produto · Cães</p>
+        <div class="demo-price">Preço a consultar</div>
+      </article>
+
+      <article class="product" data-animal="gato" data-name="areia para gato">
+        <div class="product-icon">🐱</div>
+        <h3>Areia para gato</h3>
+        <p>Exemplo de produto · Gatos</p>
+        <div class="demo-price">Preço a consultar</div>
+      </article>
+
+      <article class="product" data-animal="ave" data-name="alimento para aves">
+        <div class="product-icon">🐦</div>
+        <h3>Alimento para aves</h3>
+        <p>Exemplo de produto · Aves</p>
+        <div class="demo-price">Preço a consultar</div>
+      </article>
+
+      <article class="product" data-animal="peixe" data-name="alimento para peixes">
+        <div class="product-icon">🐠</div>
+        <h3>Alimento para peixes</h3>
+        <p>Exemplo de produto · Peixes</p>
+        <div class="demo-price">Preço a consultar</div>
+      </article>
+
+      <article class="product" data-animal="roedor" data-name="feno para roedores">
+        <div class="product-icon">🐹</div>
+        <h3>Feno para roedores</h3>
+        <p>Exemplo de produto · Roedores</p>
+        <div class="demo-price">Preço a consultar</div>
+      </article>
+
+      <article class="product" data-animal="réptil" data-name="acessórios para répteis">
+        <div class="product-icon">🦎</div>
+        <h3>Acessórios para répteis</h3>
+        <p>Exemplo de produto · Répteis</p>
+        <div class="demo-price">Preço a consultar</div>
+      </article>
+    </div>
+
+    <p class="empty" id="emptyMessage">Não foram encontrados produtos.</p>
+  </main>
+
+  <footer>
+    <strong>ComparaPet</strong> · O melhor preço para quem mais ama.<br>
+    Projecto em desenvolvimento.
+  </footer>
+
+  <script>
+    let selectedAnimal = "todos";
+
+    function updateProducts() {
+      const term = document.getElementById("searchInput")
+        .value.trim().toLowerCase();
+      const cards = document.querySelectorAll(".product");
+      let visible = 0;
+
+      cards.forEach(card => {
+        const animal = card.dataset.animal;
+        const name = card.dataset.name;
+        const matchesAnimal =
+          selectedAnimal === "todos" || animal === selectedAnimal;
+        const matchesSearch = name.includes(term);
+        const show = matchesAnimal && matchesSearch;
+
+        card.style.display = show ? "block" : "none";
+        if (show) visible++;
+      });
+
+      document.getElementById("emptyMessage").style.display =
+        visible ? "none" : "block";
+    }
+
+    function filterAnimal(animal, button) {
+      selectedAnimal = animal;
+
+      document.querySelectorAll(".category").forEach(item =>
+        item.classList.remove("active")
+      );
+
+      button.classList.add("active");
+      updateProducts();
+    }
+
+    function searchProducts() {
+      updateProducts();
+    }
+
+    document.getElementById("searchInput")
+      .addEventListener("input", updateProducts);
+  </script>
+</body>
+</html>
