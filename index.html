@@ -367,22 +367,22 @@
     document.getElementById("searchInput")
       .addEventListener("input", updateProducts);
   </script>
-  <script>
+  
+<script>
 (async function () {
   const aviso = document.createElement("p");
   aviso.textContent = "A testar ligação ao Supabase...";
   document.body.appendChild(aviso);
 
   try {
-    if (typeof supabaseClient === "undefined") {
-      throw new Error("O ficheiro config.js não foi carregado.");
+    if (!window.supabaseClient) {
+      throw new Error("O cliente Supabase não foi criado.");
     }
 
-    const { data, error } = await supabaseClient
+    const { data, error } = await window.supabaseClient
       .from("products")
       .select("id")
-      .limit(1)
-      .abortSignal(AbortSignal.timeout(10000));
+      .limit(1);
 
     if (error) throw error;
 
@@ -394,5 +394,6 @@
   }
 })();
 </script>
+  
 </body>
 </html>
