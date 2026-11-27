@@ -369,28 +369,18 @@
   </script>
   
 <script>
-(async function () {
+(function () {
   const aviso = document.createElement("p");
-  aviso.textContent = "A testar ligação ao Supabase...";
   document.body.appendChild(aviso);
 
-  try {
-    if (!window.supabaseClient) {
-      throw new Error("O cliente Supabase não foi criado.");
-    }
-
-    const { data, error } = await window.supabaseClient
-      .from("products")
-      .select("id")
-      .limit(1);
-
-    if (error) throw error;
-
-    aviso.textContent =
-      "Ligação conseguida! Produtos encontrados: " + data.length;
-
-  } catch (error) {
-    aviso.textContent = "Erro: " + error.message;
+  if (!window.supabase) {
+    aviso.textContent = "Erro: a biblioteca Supabase não carregou.";
+  } else if (typeof window.supabase.createClient !== "function") {
+    aviso.textContent = "Erro: createClient não está disponível.";
+  } else if (!window.supabaseClient) {
+    aviso.textContent = "Erro: o config.js não criou o cliente.";
+  } else {
+    aviso.textContent = "Cliente Supabase criado com sucesso!";
   }
 })();
 </script>
