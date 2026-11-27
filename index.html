@@ -367,5 +367,23 @@
     document.getElementById("searchInput")
       .addEventListener("input", updateProducts);
   </script>
+  <script>
+(async function () {
+  const aviso = document.createElement("p");
+  aviso.textContent = "A testar ligação ao Supabase...";
+  document.body.appendChild(aviso);
+
+  const { data, error } = await supabaseClient
+    .from("products")
+    .select("id")
+    .limit(1);
+
+  if (error) {
+    aviso.textContent = "Erro na ligação: " + error.message;
+  } else {
+    aviso.textContent = "Ligação ao Supabase conseguida! Produtos encontrados: " + data.length;
+  }
+})();
+</script>
 </body>
 </html>
