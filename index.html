@@ -368,27 +368,5 @@
       .addEventListener("input", updateProducts);
   </script>
   
-<script>
-(async function () {
-  const aviso = document.createElement("p");
-  aviso.textContent = "A consultar produtos...";
-  document.body.appendChild(aviso);
-
-  try {
-    const { data, error } = await window.supabaseClient
-      .from("products")
-      .select("id")
-      .limit(1);
-
-    if (error) throw error;
-
-    aviso.textContent =
-      "Ligação concluída! Produtos encontrados: " + data.length;
-  } catch (error) {
-    aviso.textContent = "Erro ao consultar: " + error.message;
-  }
-})();
-</script>
-  
 </body>
 </html>
