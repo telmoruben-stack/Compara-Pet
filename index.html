@@ -367,6 +367,77 @@
     document.getElementById("searchInput")
       .addEventListener("input", updateProducts);
   </script>
+
+  <script>
+async function carregarProdutos() {
+  const container = document.getElementById("products");
+
+  try {
+    const { data, error } = await window.supabaseClient
+      .from("products")
+      .select("id, name, brand, category, animal, description, size")
+      .eq("active", true)
+      .order("name");
+
+    if (error) throw error;
+
+    container.replaceChildren();
+
+    if (!data || data.length === 0) {
+      container.textContent = "Ainda não existem produtos registados.";
+      return;
+    }
+
+    const icons = {
+      cao: "🐶",
+      gato: "🐱",
+      ave: "🐦",
+      peixe: "🐠",
+      roedor: "🐹",
+      reptil: "🦎"
+    };
+
+    data.forEach(produto => {
+      const animal = String(produto.animal || "outro")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase();
+
+      const artigo = document.createElement("article");
+      artigo.className = "product";
+      artigo.dataset.animal = animal;
+      artigo.dataset.name = produto.name.toLowerCase();
+
+      const icone = document.createElement("div");
+      icone.className = "product-icon";
+      icone.textContent = icons[animal] || "🐾";
+
+      const titulo = document.createElement("h3");
+      titulo.textContent = produto.name;
+
+      const descricao = document.createElement("p");
+      descricao.textContent = [
+        produto.brand,
+        produto.category,
+        produto.size
+      ].filter(Boolean).join(" · ");
+
+      const preco = document.createElement("div");
+      preco.className = "demo-price";
+      preco.textContent = "Preço a consultar";
+
+      artigo.append(icone, titulo, descricao, preco);
+      container.appendChild(artigo);
+    });
+
+  } catch (error) {
+    container.textContent = "Não foi possível carregar os produtos.";
+    console.error(error);
+  }
+}
+
+carregarProdutos();
+  </script>
   
 </body>
 </html>
