@@ -576,7 +576,7 @@ async function carregarProdutos() {
       preco.className = "demo-price";
       const { data: ofertas, error: erroOfertas } = await window.supabaseClient
   .from("offers")
-  .select("id, name, brand, category, animal, description, size, image_url")
+.select("price, currency, in_stock, product_url, stores(name)")
   .eq("product_id", produto.id)
   .eq("in_stock", true)
   .order("price", { ascending: true });
