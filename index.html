@@ -520,7 +520,7 @@ async function carregarProdutos() {
   try {
     const { data, error } = await window.supabaseClient
       .from("products")
-      .select("id, name, brand, category, animal, description, size")
+      .select("id, name, brand, category, animal, description, size, image_url")
       .eq("active", true)
       .order("name");
 
