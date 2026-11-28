@@ -590,8 +590,18 @@ ofertas.forEach(oferta => {
   linha.className = "offer-item";
 
   const informacao = document.createElement("span");
-  informacao.textContent =
-    `${Number(oferta.price).toFixed(2).replace(".", ",")} € — ${oferta.stores?.name || "Loja"}`;
+  
+const precoAtual = Number(oferta.price);
+
+informacao.textContent =
+  `${precoAtual.toFixed(2).replace(".", ",")} € — ${oferta.stores?.name || "Loja"}`;
+
+if (precoAtual === menorPreco) {
+  const etiqueta = document.createElement("span");
+  etiqueta.textContent = "🏆 Melhor preço";
+  etiqueta.className = "best-price";
+  linha.appendChild(etiqueta);
+}
 
   linha.appendChild(informacao);
 
