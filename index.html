@@ -560,7 +560,18 @@ async function carregarProdutos() {
 
       const icone = document.createElement("div");
 icone.className = "product-icon";
-icone.textContent = icons[animal] || "🐾";
+
+if (produto.image_url) {
+  const imagem = document.createElement("img");
+  imagem.src = produto.image_url;
+  imagem.alt = produto.name;
+  imagem.style.width = "100%";
+  imagem.style.height = "100%";
+  imagem.style.objectFit = "contain";
+  icone.appendChild(imagem);
+} else {
+  icone.textContent = icons[animal] || "🐾";
+}
       const titulo = document.createElement("h3");
       titulo.textContent = produto.name;
 
