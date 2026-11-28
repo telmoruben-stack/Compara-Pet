@@ -580,7 +580,11 @@ if (erroOfertas) {
 
 const listaOfertas = document.createElement("div");
 listaOfertas.className = "offer-list";
-
+  
+const menorPreco = Math.min(
+  ...ofertas.map(oferta => Number(oferta.price))
+);
+  
 ofertas.forEach(oferta => {
   const linha = document.createElement("div");
   linha.className = "offer-item";
