@@ -339,10 +339,18 @@
       cards.forEach(card => {
         const animal = card.dataset.animal;
         const name = card.dataset.name;
-        const matchesAnimal =
-          selectedAnimal === "todos" || animal === selectedAnimal;
-        const matchesSearch = name.includes(term);
-        const show = matchesAnimal && matchesSearch;
+        
+const category = card.dataset.category || "";
+
+const matchesAnimal =
+  selectedAnimal === "todos" || animal === selectedAnimal;
+
+const matchesCategory =
+  selectedCategory === "todas" || category === selectedCategory;
+
+const matchesSearch = name.includes(term);
+
+const show = matchesAnimal && matchesCategory && matchesSearch;
 
         card.style.display = show ? "block" : "none";
         if (show) visible++;
