@@ -409,6 +409,11 @@ async function carregarProdutos() {
       const artigo = document.createElement("article");
       artigo.className = "product";
       artigo.dataset.animal = animal;
+      artigo.dataset.category = String(produto.category || "")
+  .normalize("NFD")
+  .replace(/[\u0300-\u036f]/g, "")
+  .toLowerCase()
+  .trim();
       artigo.dataset.name = produto.name.toLowerCase();
 
       const icone = document.createElement("div");
