@@ -143,6 +143,29 @@
       font-weight: bold;
     }
 
+.subcategory-button {
+  border: 1px solid #dce8df;
+  background: white;
+  color: var(--dark);
+  border-radius: 20px;
+  padding: 10px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.subcategory-button:hover {
+  border-color: var(--green);
+  color: var(--green);
+}
+
+.subcategory-button.active {
+  background: var(--green);
+  border-color: var(--green);
+  color: white;
+}
+
     .demo-notice {
       background: #fff5e9;
       border: 1px solid #f8d7b6;
