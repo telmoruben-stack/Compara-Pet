@@ -362,16 +362,99 @@ const show = matchesAnimal && matchesCategory && matchesSearch;
         visible ? "none" : "block";
     }
 
-    function filterAnimal(animal, button) {
-      selectedAnimal = animal;
+    
+const categoriasPorAnimal = {
+  cao: [
+    ["Alimentação", "alimentacao"],
+    ["Antiparasitários", "antiparasitario"],
+    ["Higiene", "higiene"],
+    ["Brinquedos", "brinquedos"],
+    ["Acessórios", "acessorios"]
+  ],
+  gato: [
+    ["Alimentação", "alimentacao"],
+    ["Areia", "areia"],
+    ["Antiparasitários", "antiparasitario"],
+    ["Higiene", "higiene"],
+    ["Brinquedos", "brinquedos"],
+    ["Acessórios", "acessorios"]
+  ],
+  ave: [
+    ["Alimentação", "alimentacao"],
+    ["Gaiolas", "gaiolas"],
+    ["Acessórios", "acessorios"]
+  ],
+  peixe: [
+    ["Alimentação", "alimentacao"],
+    ["Aquários", "aquarios"],
+    ["Acessórios", "acessorios"]
+  ],
+  roedor: [
+    ["Alimentação", "alimentacao"],
+    ["Gaiolas", "gaiolas"],
+    ["Higiene", "higiene"],
+    ["Acessórios", "acessorios"]
+  ],
+  reptil: [
+    ["Alimentação", "alimentacao"],
+    ["Terrários", "terrarios"],
+    ["Acessórios", "acessorios"]
+  ]
+};
 
-      document.querySelectorAll(".category").forEach(item =>
-        item.classList.remove("active")
-      );
+function renderSubcategoryFilters() {
+  const container = document.getElementById("subcategoryFilters");
+  container.innerHTML = "";
 
-      button.classList.add("active");
-      updateProducts();
-    }
+  if (selectedAnimal === "todos") {
+    container.style.display = "none";
+    return;
+  }
+
+  container.style.display = "flex";
+
+  const todas = document.createElement("button");
+  todas.className = "subcategory-button active";
+  todas.textContent = "Todas";
+  todas.onclick = () => filterCategory("todas", todas);
+  container.appendChild(todas);
+
+  const categorias = categoriasPorAnimal[selectedAnimal] || [];
+
+  categorias.forEach(([nome, valor]) => {
+    const botao = document.createElement("button");
+    botao.className = "subcategory-button";
+    botao.textContent = nome;
+    botao.onclick = () => filterCategory(valor, botao);
+    container.appendChild(botao);
+  });
+}
+
+function filterCategory(category, button) {
+  selectedCategory = category;
+
+  document.querySelectorAll(".subcategory-button").forEach(item =>
+    item.classList.remove("active")
+  );
+
+  button.classList.add("active");
+  updateProducts();
+}
+
+function filterAnimal(animal, button) {
+  selectedAnimal = animal;
+  selectedCategory = "todas";
+
+  document.querySelectorAll(".category").forEach(item =>
+    item.classList.remove("active")
+  );
+
+  button.classList.add("active");
+
+  renderSubcategoryFilters();
+  updateProducts();
+}
+
 
     function searchProducts() {
       updateProducts();
