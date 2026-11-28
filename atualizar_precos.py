@@ -9,7 +9,7 @@ SUPABASE_KEY = os.environ["SUPABASE_SERVICE_ROLE_KEY"]
 
 supabase = create_client(SUPABASE_URL, SUPABASE_KEY)
 
-url = "url = "https://petness.pt/caes/frontpro"
+url = "https://petness.pt/caes/frontpro"
 
 headers = {
     "User-Agent": "Mozilla/5.0"
