@@ -194,6 +194,48 @@
       font-weight: bold;
     }
 
+    
+.offer-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.offer-item {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 12px;
+  background: #f7f9f7;
+  border: 1px solid #e5ece6;
+  border-radius: 12px;
+}
+
+.offer-item span {
+  color: var(--dark);
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.buy-button {
+  display: block;
+  width: 100%;
+  padding: 12px 16px;
+  background: var(--green);
+  color: white;
+  text-align: center;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: bold;
+  border-radius: 9px;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.buy-button:hover {
+  background: #105536;
+  transform: translateY(-2px);
+}
     .empty {
       display: none;
       color: var(--muted);
