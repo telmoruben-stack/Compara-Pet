@@ -395,8 +395,17 @@ if (erroOfertas) {
   preco.textContent = "Preço indisponível";
 } else if (ofertas && ofertas.length > 0) {
   preco.textContent = ofertas
-    .map(oferta => `${Number(oferta.price).toFixed(2).replace(".", ",")} € — ${oferta.stores?.name || "Loja"}`)
-    .join(" | ");
+  .map(oferta => `${Number(oferta.price).toFixed(2).replace(".", ",")} € — ${oferta.stores?.name || "Loja"}`)
+  .join(" | ");
+
+const botaoComprar = document.createElement("a");
+botaoComprar.textContent = "Comprar na Goldpet";
+botaoComprar.href = ofertas[0].product_url;
+botaoComprar.target = "_blank";
+botaoComprar.rel = "noopener noreferrer";
+botaoComprar.className = "buy-button";
+
+artigo.appendChild(botaoComprar);
 } else {
   preco.textContent = "Preço a consultar";
 }
