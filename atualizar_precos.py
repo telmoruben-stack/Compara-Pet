@@ -9,7 +9,7 @@ SUPABASE_KEY = os.environ["SUPABASE_SERVICE_ROLE_KEY"]
 
 supabase = create_client(SUPABASE_URL, SUPABASE_KEY)
 
-url = "https://goldpet.pt/comprimidos/32067-57071-frontpro-comprimido-mastigavel-contra-pulgas-e-carracas-para-caes-de-2-a-4-kg.html#/4376-quantidade-1_comprimido"
+url = "https://goldpet.pt"
 
 headers = {
     "User-Agent": "Mozilla/5.0"
