@@ -441,14 +441,36 @@ if (erroOfertas) {
   .map(oferta => `${Number(oferta.price).toFixed(2).replace(".", ",")} € — ${oferta.stores?.name || "Loja"}`)
   .join(" | ");
 
-const botaoComprar = document.createElement("a");
-botaoComprar.textContent = "Comprar na Goldpet";
-botaoComprar.href = ofertas[0].product_url;
-botaoComprar.target = "_blank";
-botaoComprar.rel = "noopener noreferrer";
-botaoComprar.className = "buy-button";
 
-artigo.appendChild(botaoComprar);
+const listaOfertas = document.createElement("div");
+listaOfertas.className = "offer-list";
+
+ofertas.forEach(oferta => {
+  const linha = document.createElement("div");
+  linha.className = "offer-item";
+
+  const informacao = document.createElement("span");
+  informacao.textContent =
+    `${Number(oferta.price).toFixed(2).replace(".", ",")} € — ${oferta.stores?.name || "Loja"}`;
+
+  linha.appendChild(informacao);
+
+  if (oferta.product_url) {
+    const botao = document.createElement("a");
+    botao.textContent = `Comprar na ${oferta.stores?.name || "loja"}`;
+    botao.href = oferta.product_url;
+    botao.target = "_blank";
+    botao.rel = "noopener noreferrer";
+    botao.className = "buy-button";
+
+    linha.appendChild(botao);
+  }
+
+  listaOfertas.appendChild(linha);
+});
+
+artigo.appendChild(listaOfertas);
+
 } else {
   preco.textContent = "Preço a consultar";
 }
