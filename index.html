@@ -356,7 +356,7 @@ async function carregarProdutos() {
       reptil: "🦎"
     };
 
-    data.forEach(produto => {
+    for (const produto of data) {
       const animal = String(produto.animal || "outro")
         .normalize("NFD")
         .replace(/[\u0300-\u036f]/g, "")
