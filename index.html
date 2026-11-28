@@ -559,9 +559,8 @@ async function carregarProdutos() {
       artigo.dataset.name = produto.name.toLowerCase();
 
       const icone = document.createElement("div");
-      icone.className = "product-icon";
-      icone.textContent = icons[animal] || "🐾";
-
+icone.className = "product-icon";
+icone.textContent = icons[animal] || "🐾";
       const titulo = document.createElement("h3");
       titulo.textContent = produto.name;
 
