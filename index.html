@@ -644,6 +644,7 @@ const precoAtual = Number(oferta.price);
 
 informacao.textContent =
   `${precoAtual.toFixed(2).replace(".", ",")} € — ${oferta.stores?.name || "Loja"}`;
+
 const { data: historicoAnterior, error: erroAnterior } =
   await window.supabaseClient
     .from("price_history")
@@ -657,19 +658,7 @@ if (erroAnterior) {
 }
 
 if (historicoAnterior && historicoAnterior.length >= 2) {
-  const precoAnterior = Number(historicoAnterior[1].price);
-
-  if (precoAtual < precoAnterior) {
-    informacao.textContent +=
-      ` ↓ -${(precoAnterior - precoAtual).toFixed(2).replace(".", ",")} €`;
-    informacao.style.color = "#16803c";
-  } else if (precoAtual > precoAnterior) {
-    informacao.textContent +=
-      ` ↑ +${(precoAtual - precoAnterior).toFixed(2).replace(".", ",")} €`;
-    informacao.style.color = "#c0392b";
-  }
-}
-
+  const precoMaisRecente = Number(historicoAnterior[0].price);
   const precoAnterior = Number(historicoAnterior[1].price);
 
   if (precoAtual < precoAnterior) {
