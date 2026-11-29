@@ -634,7 +634,7 @@ const menorPreco = Math.min(
   ...ofertas.map(oferta => Number(oferta.price))
 );
   
-ofertas.forEach(oferta => {
+for (const oferta of ofertas) {
   const linha = document.createElement("div");
   linha.className = "offer-item";
 
@@ -643,7 +643,7 @@ ofertas.forEach(oferta => {
 const precoAtual = Number(oferta.price);
 
 informacao.textContent =
-  `${precoAtual.toFixed(2).replace(".", ",")} € — ${oferta.stores?.name || "Loja"}`;
+  `${precoAtual.toFixed(2).replace(".", ",")} € — ${oferta.stores?.name || "Loja"}
 
 const { data: historicoAnterior, error: erroAnterior } =
   await window.supabaseClient
