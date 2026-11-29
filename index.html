@@ -613,7 +613,7 @@ if (produto.image_url) {
       preco.className = "demo-price";
       const { data: ofertas, error: erroOfertas } = await window.supabaseClient
   .from("offers")
-.select("price, currency, in_stock, product_url, stores(name)")
+.select("id, price, currency, in_stock, product_url, stores(name)")
   .eq("product_id", produto.id)
   .eq("in_stock", true)
   .order("price", { ascending: true });
