@@ -669,7 +669,30 @@ if (precoAtual === menorPreco) {
 });
 
 artigo.appendChild(listaOfertas);
+const botaoHistorico = document.createElement("button");
+botaoHistorico.className = "history-button";
+botaoHistorico.textContent = "📈 Ver histórico de preços";
 
+const painelHistorico = document.createElement("div");
+painelHistorico.className = "history-panel";
+
+botaoHistorico.onclick = async () => {
+  const aberto = painelHistorico.style.display === "block";
+
+  if (aberto) {
+    painelHistorico.style.display = "none";
+    botaoHistorico.textContent = "📈 Ver histórico de preços";
+    return;
+  }
+
+  painelHistorico.style.display = "block";
+  botaoHistorico.textContent = "✖ Fechar histórico";
+
+  painelHistorico.textContent = "A carregar histórico de preços...";
+};
+
+artigo.appendChild(botaoHistorico);
+artigo.appendChild(painelHistorico);
 } else {
   preco.textContent = "Preço a consultar";
 }
