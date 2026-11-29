@@ -1,4 +1,5 @@
 
+
 import os
 import json
 import requests
@@ -11,7 +12,51 @@ SUPABASE_KEY = os.environ["SUPABASE_SERVICE_ROLE_KEY"]
 
 supabase = create_client(SUPABASE_URL, SUPABASE_KEY)
 
-URL_PRODUTO = "https://racivet.pt/produto/frontpro-113-mg-2-4-kg/"
+PRODUTOS = [
+    {
+        "nome": "Frontpro",
+        "pesquisa": "%frontpro%",
+        "url": "https://racivet.pt/produto/frontpro-113-mg-2-4-kg/"
+    },
+    {
+        "nome": "Seresto",
+        "pesquisa": "%seresto%",
+        "url": "https://racivet.pt/produto/seresto-coleira-caes-ate-8-kg/"
+    }
+]
+
+
+def procurar_preco(obj):
+    if isinstance(obj, dict):
+        tipo = obj.get("@type", "")
+        if isinstance(tipo, list):
+            tipo = " ".join(tipo)
+
+        if "Product" in str(tipo):
+            offers = obj.get("offers", {})
+            resultados = procurar_preco(offers)
+            if resultados is not None:
+                return resultados
+
+        if "price" in obj:
+            try:
+                return float(str(obj["price"]).replace(",", "."))
+            except (ValueError, TypeError):
+                pass
+
+        for valor in obj.values():
+            resultado = procurar_preco(valor)
+            if resultado is not None:
+                return resultado
+
+    elif isinstance(obj, list):
+        for item in obj:
+            resultado = procurar_preco(item)
+            if resultado is not None:
+                return resultado
+
+    return None
+
 
 def obter_preco(url):
     resposta = requests.get(
@@ -23,95 +68,109 @@ def obter_preco(url):
 
     soup = BeautifulSoup(resposta.text, "html.parser")
 
-    def procurar(obj):
-        if isinstance(obj, dict):
-            if "price" in obj:
-                try:
-                    return float(str(obj["price"]).replace(",", "."))
-                except (ValueError, TypeError):
-                    pass
-
-            for valor in obj.values():
-                resultado = procurar(valor)
-                if resultado is not None:
-                    return resultado
-
-        elif isinstance(obj, list):
-            for item in obj:
-                resultado = procurar(item)
-                if resultado is not None:
-                    return resultado
-
-        return None
-
-    for script in soup.find_all("script", type="application/ld+json"):
+    for script in soup.find_all(
+        "script", type="application/ld+json"
+    ):
         try:
             dados = json.loads(script.string or script.get_text())
-            preco = procurar(dados)
-            if preco is not None:
+            preco = procurar_preco(dados)
+
+            if preco is not None and preco > 0:
                 return preco
+
         except (json.JSONDecodeError, TypeError):
             continue
 
     return None
 
-print("A consultar Frontpro na Racivet...")
 
-preco = obter_preco(URL_PRODUTO)
+def atualizar_produto(item, loja_id):
+    print(f"\nA consultar {item['nome']} na Racivet...")
 
-if preco is None or preco <= 0:
-    raise Exception("Não foi possível identificar um preço válido.")
+    preco = obter_preco(item["url"])
 
-print("Preço encontrado:", preco, "EUR")
+    if preco is None or preco <= 0:
+        raise Exception(
+            f"Preço inválido ou não encontrado: {item['nome']}"
+        )
 
-produtos = supabase.table("products").select(
-    "id, name"
-).eq("active", True).ilike(
-    "name", "%frontpro%"
-).execute()
+    print(f"Preço encontrado: {preco:.2f} EUR")
 
-if not produtos.data:
-    raise Exception("Produto não encontrado no Supabase.")
+    produtos = supabase.table("products").select(
+        "id, name"
+    ).eq(
+        "active", True
+    ).ilike(
+        "name", item["pesquisa"]
+    ).execute()
 
-produto = produtos.data[0]
+    if len(produtos.data) != 1:
+        raise Exception(
+            f"Esperava encontrar exatamente um produto: {item['nome']}"
+        )
 
-lojas = supabase.table("stores").select(
-    "id, name"
-).eq("name", "Racivet").execute()
+    produto = produtos.data[0]
 
-if not lojas.data:
-    raise Exception("Loja Racivet não encontrada.")
+    ofertas = supabase.table("offers").select(
+        "id, price, in_stock"
+    ).eq(
+        "product_id", produto["id"]
+    ).eq(
+        "store_id", loja_id
+    ).execute()
 
-loja = lojas.data[0]
+    if len(ofertas.data) != 1:
+        raise Exception(
+            f"Esperava encontrar exatamente uma oferta: {item['nome']}"
+        )
 
-ofertas = supabase.table("offers").select(
-    "id, price"
-).eq("product_id", produto["id"]).eq(
-    "store_id", loja["id"]
-).execute()
+    oferta = ofertas.data[0]
 
-if len(ofertas.data) != 1:
-    raise Exception(
-        "Esperava encontrar exatamente uma oferta da Racivet."
-    )
+    agora = datetime.now(timezone.utc).isoformat()
 
-oferta = ofertas.data[0]
+    # Preserva o estado de stock já registado.
+    # Não assume que o produto está disponível.
+    dados_atualizacao = {
+        "price": preco,
+        "currency": "EUR",
+        "checked_at": agora
+    }
 
-agora = datetime.now(timezone.utc).isoformat()
+    supabase.table("offers").update(
+        dados_atualizacao
+    ).eq(
+        "id", oferta["id"]
+    ).execute()
 
-supabase.table("offers").update({
-    "price": preco,
-    "currency": "EUR",
-    "checked_at": agora,
-    "in_stock": True
-}).eq("id", oferta["id"]).execute()
+    supabase.table("price_history").insert({
+        "offer_id": oferta["id"],
+        "price": preco,
+        "recorded_at": agora
+    }).execute()
 
-supabase.table("price_history").insert({
-    "offer_id": oferta["id"],
-    "price": preco,
-    "recorded_at": agora
-}).execute()
+    print(f"Oferta atualizada: {produto['name']}")
+    print("Histórico de preços registado.")
 
-print("Oferta atualizada:", produto["name"])
-print("Histórico de preços registado.")
-print("Atualização concluída!")
+
+def main():
+    lojas = supabase.table("stores").select(
+        "id, name"
+    ).eq(
+        "name", "Racivet"
+    ).execute()
+
+    if len(lojas.data) != 1:
+        raise Exception(
+            "Esperava encontrar exatamente uma loja Racivet."
+        )
+
+    loja_id = lojas.data[0]["id"]
+
+    for item in PRODUTOS:
+        atualizar_produto(item, loja_id)
+
+    print("\nAtualização de todos os produtos concluída!")
+
+
+if __name__ == "__main__":
+    main()
