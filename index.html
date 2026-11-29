@@ -645,6 +645,31 @@ const precoAtual = Number(oferta.price);
 informacao.textContent =
   `${precoAtual.toFixed(2).replace(".", ",")} € — ${oferta.stores?.name || "Loja"}`;
 
+const { data: historicoAnterior, error: erroAnterior } =
+  await window.supabaseClient
+    .from("price_history")
+    .select("price, recorded_at")
+    .eq("offer_id", oferta.id)
+    .order("recorded_at", { ascending: false })
+    .limit(2);
+
+if (erroAnterior) {
+  console.error("Erro ao consultar preço anterior:", erroAnterior);
+}
+
+if (historicoAnterior && historicoAnterior.length >= 2) {
+  const precoAnterior = Number(historicoAnterior[1].price);
+
+  if (precoAtual < precoAnterior) {
+    informacao.textContent +=
+      ` ↓ -${(precoAnterior - precoAtual).toFixed(2).replace(".", ",")} €`;
+    informacao.style.color = "#16803c";
+  } else if (precoAtual > precoAnterior) {
+    informacao.textContent +=
+      ` ↑ +${(precoAtual - precoAnterior).toFixed(2).replace(".", ",")} €`;
+    informacao.style.color = "#c0392b";
+  }
+}
 if (precoAtual === menorPreco) {
   const etiqueta = document.createElement("span");
   etiqueta.textContent = "🏆 Melhor preço";
