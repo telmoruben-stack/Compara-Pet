@@ -669,6 +669,12 @@ if (precoAtual === menorPreco) {
 });
 
 artigo.appendChild(listaOfertas);
+  const botaoHistorico = document.createElement("button");
+botaoHistorico.className = "history-button";
+botaoHistorico.textContent = "📈 Ver histórico de preços";
+
+const painelHistorico = document.createElement("div");
+painelHistorico.className = "history-panel";
 botaoHistorico.onclick = async () => {
   const aberto = painelHistorico.style.display === "block";
 
