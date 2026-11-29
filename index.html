@@ -657,7 +657,27 @@ if (erroAnterior) {
   console.error("Erro ao consultar preço anterior:", erroAnterior);
 }
 
-if (historicoAnterior && historicoAnterior.length >= 2) {
+if (
+  historicoAnterior &&
+  historicoAnterior.length >= 2
+) {
+  const precoMaisRecente = Number(historicoAnterior[0].price);
+  const precoAnterior = Number(historicoAnterior[1].price);
+
+  // Só mostra a variação se o último registo
+  // corresponder ao preço atualmente apresentado.
+  if (Math.abs(precoAtual - precoMaisRecente) < 0.005) {
+    if (precoAtual < precoAnterior) {
+      informacao.textContent +=
+        ` ↓ -${(precoAnterior - precoAtual).toFixed(2).replace(".", ",")} €`;
+      informacao.style.color = "#16803c";
+    } else if (precoAtual > precoAnterior) {
+      informacao.textContent +=
+        ` ↑ +${(precoAtual - precoAnterior).toFixed(2).replace(".", ",")} €`;
+      informacao.style.color = "#c0392b";
+    }
+  }
+}
   const precoMaisRecente = Number(historicoAnterior[0].price);
   const precoAnterior = Number(historicoAnterior[1].price);
 
