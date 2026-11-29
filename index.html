@@ -669,13 +669,6 @@ if (precoAtual === menorPreco) {
 });
 
 artigo.appendChild(listaOfertas);
-const botaoHistorico = document.createElement("button");
-botaoHistorico.className = "history-button";
-botaoHistorico.textContent = "📈 Ver histórico de preços";
-
-const painelHistorico = document.createElement("div");
-painelHistorico.className = "history-panel";
-
 botaoHistorico.onclick = async () => {
   const aberto = painelHistorico.style.display === "block";
 
@@ -687,8 +680,132 @@ botaoHistorico.onclick = async () => {
 
   painelHistorico.style.display = "block";
   botaoHistorico.textContent = "✖ Fechar histórico";
+  painelHistorico.textContent = "A carregar histórico...";
 
-  painelHistorico.textContent = "A carregar histórico de preços...";
+  try {
+    const { data: ofertasHistorico, error } = await window.supabaseClient
+      .from("offers")
+      .select("id")
+      .eq("product_id", produto.id);
+
+    if (error) throw error;
+
+    const idsOfertas = (ofertasHistorico || []).map(o => o.id);
+
+    if (!idsOfertas.length) {
+      painelHistorico.textContent = "Ainda não existem ofertas para consultar.";
+      return;
+    }
+
+    const { data: historico, error: erroHistorico } = await window.supabaseClient
+      .from("price_history")
+      .select("offer_id, price, recorded_at")
+      .in("offer_id", idsOfertas)
+      .order("recorded_at", { ascending: true });
+
+    if (erroHistorico) throw erroHistorico;
+
+    if (!historico || historico.length === 0) {
+      painelHistorico.textContent = "Ainda não existem registos de preços.";
+      return;
+    }
+
+    const controlos = document.createElement("div");
+    controlos.style.display = "flex";
+    controlos.style.gap = "8px";
+    controlos.style.marginBottom = "12px";
+
+    const grafico = document.createElement("div");
+    const resumo = document.createElement("div");
+
+    function mostrarHistorico(dias) {
+      const limite = new Date();
+      limite.setDate(limite.getDate() - dias);
+
+      const registos = historico.filter(item =>
+        new Date(item.recorded_at) >= limite
+      );
+
+      grafico.replaceChildren();
+
+      const titulo = document.createElement("p");
+      titulo.textContent = `Evolução dos últimos ${dias} dias`;
+      titulo.style.fontWeight = "bold";
+      grafico.appendChild(titulo);
+
+      if (!registos.length) {
+        const aviso = document.createElement("p");
+        aviso.textContent = "Não existem registos neste período.";
+        grafico.appendChild(aviso);
+      } else {
+        const largura = 320;
+        const altura = 150;
+        const margem = 20;
+        const valores = registos.map(r => Number(r.price));
+        const minimo = Math.min(...valores);
+        const maximo = Math.max(...valores);
+        const intervalo = maximo - minimo || 1;
+
+        const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        svg.setAttribute("viewBox", `0 0 ${largura} ${altura}`);
+        svg.setAttribute("width", "100%");
+        svg.setAttribute("role", "img");
+        svg.setAttribute("aria-label", "Gráfico histórico de preços");
+
+        const pontos = registos.map((r, i) => {
+          const x = margem + (registos.length === 1
+            ? 0
+            : i * (largura - 2 * margem) / (registos.length - 1));
+          const y = altura - margem -
+            ((Number(r.price) - minimo) / intervalo) * (altura - 2 * margem);
+
+          return `${x},${y}`;
+        }).join(" ");
+
+        const linha = document.createElementNS("http://www.w3.org/2000/svg", "polyline");
+        linha.setAttribute("points", pontos);
+        linha.setAttribute("fill", "none");
+        linha.setAttribute("stroke", "#176B45");
+        linha.setAttribute("stroke-width", "3");
+        linha.setAttribute("stroke-linecap", "round");
+        linha.setAttribute("stroke-linejoin", "round");
+
+        svg.appendChild(linha);
+        grafico.appendChild(svg);
+      }
+
+      const menor = Math.min(...historico.map(r => Number(r.price)));
+      const ultimo = [...historico].sort(
+        (a, b) => new Date(b.recorded_at) - new Date(a.recorded_at)
+      )[0];
+
+      resumo.replaceChildren();
+
+      const linhaMinimo = document.createElement("p");
+      linhaMinimo.textContent = `Menor preço registado: ${menor.toFixed(2).replace(".", ",")} €`;
+
+      const linhaAtualizacao = document.createElement("p");
+      linhaAtualizacao.textContent =
+        `Última atualização: ${new Date(ultimo.recorded_at).toLocaleString("pt-PT")}`;
+
+      resumo.append(linhaMinimo, linhaAtualizacao);
+    }
+
+    [7, 30, 90].forEach(dias => {
+      const botao = document.createElement("button");
+      botao.textContent = `${dias} dias`;
+      botao.className = "subcategory-button";
+      botao.onclick = () => mostrarHistorico(dias);
+      controlos.appendChild(botao);
+    });
+
+    painelHistorico.replaceChildren(controlos, grafico, resumo);
+    mostrarHistorico(30);
+
+  } catch (erro) {
+    console.error("Erro no histórico:", erro);
+    painelHistorico.textContent = "Não foi possível carregar o histórico de preços.";
+  }
 };
 
 artigo.appendChild(botaoHistorico);
