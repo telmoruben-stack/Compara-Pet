@@ -9,7 +9,7 @@ SUPABASE_KEY = os.environ["SUPABASE_SERVICE_ROLE_KEY"]
 
 supabase = create_client(SUPABASE_URL, SUPABASE_KEY)
 
-url = "https://racivet.pt"
+url = "https://racivet.pt/produto/frontpro-113-mg-2-4-kg/"
 
 headers = {
     "User-Agent": "Mozilla/5.0"
