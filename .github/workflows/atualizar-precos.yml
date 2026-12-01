@@ -44,3 +44,6 @@ jobs:
       - name: Diagnosticar Goldpet
         if: always()
         run: python diagnostico_goldpet.py
+              - name: Diagnosticar categorias Goldpet
+        if: always()
+        run: python diagnostico_goldpet_categorias.py
