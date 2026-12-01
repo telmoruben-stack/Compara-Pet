@@ -1,3 +1,4 @@
+
 name: Atualizar preços ComparaPet
 
 on:
@@ -21,8 +22,15 @@ jobs:
       - name: Instalar bibliotecas
         run: pip install -r requirements.txt
 
-      - name: Executar programa
+      - name: Atualizar preços Racivet
         run: python atualizar_precos.py
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+
+      - name: Atualizar preços Petness
+        if: always()
+        run: python atualizar_petness.py
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
