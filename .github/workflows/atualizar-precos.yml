@@ -35,13 +35,14 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
 
+      
       - name: Atualizar preços Tiendanimal
         if: always()
         run: python atualizar_tiendanimal.py
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-        
-        - name: Diagnosticar categorias Goldpet
+
+      - name: Diagnosticar categorias Goldpet
         if: always()
         run: python diagnostico_goldpet_categorias.py
