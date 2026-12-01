@@ -644,30 +644,37 @@ const precoAtual = Number(oferta.price);
 informacao.textContent =
   `${precoAtual.toFixed(2).replace(".", ",")} € — ${oferta.stores?.name || "Loja"}`;
 
+
 const { data: historicoAnterior, error: erroAnterior } =
   await window.supabaseClient
     .from("price_history")
     .select("price, recorded_at")
     .eq("offer_id", oferta.id)
     .order("recorded_at", { ascending: false })
-    .limit(2);
+    .limit(60);
 
 if (erroAnterior) {
-  console.error("Erro ao consultar preço anterior:", erroAnterior);
+  console.error("Erro ao consultar histórico:", erroAnterior);
 }
 
 if (historicoAnterior && historicoAnterior.length >= 2) {
-  const precoMaisRecente = Number(historicoAnterior[0].price);
-  const precoAnterior = Number(historicoAnterior[1].price);
+  const precoAtual = Number(oferta.price);
 
-  if (Math.abs(precoAtual - precoMaisRecente) < 0.005) {
+  const registoAnterior = historicoAnterior.find(
+    registo => Math.abs(Number(registo.price) - precoAtual) >= 0.005
+  );
+
+  if (registoAnterior) {
+    const precoAnterior = Number(registoAnterior.price);
+    const diferenca = Math.abs(precoAtual - precoAnterior)
+      .toFixed(2)
+      .replace(".", ",");
+
     if (precoAtual < precoAnterior) {
-      informacao.textContent +=
-        ` ↓ -${(precoAnterior - precoAtual).toFixed(2).replace(".", ",")} €`;
+      informacao.textContent += ` ↓ -${diferenca} €`;
       informacao.style.color = "#16803c";
-    } else if (precoAtual > precoAnterior) {
-      informacao.textContent +=
-        ` ↑ +${(precoAtual - precoAnterior).toFixed(2).replace(".", ",")} €`;
+    } else {
+      informacao.textContent += ` ↑ +${diferenca} €`;
       informacao.style.color = "#c0392b";
     }
   }
