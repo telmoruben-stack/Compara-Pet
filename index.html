@@ -906,8 +906,7 @@ grafico.appendChild(svg);
       controlos.appendChild(botao);
     });
 
-    painelHistorico.replaceChildren(controlos, grafico, resumo);
-    mostrarHistorico(30);
+    painelHistorico.replaceChildren(controlos, grafico, detalhe, resumo);;
 
   } catch (erro) {
     console.error("Erro no histórico:", erro);
