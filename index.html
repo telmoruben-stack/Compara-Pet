@@ -1050,34 +1050,56 @@ if (radar) {
 
     for (const oportunidade of oportunidadesRadar) {
       const cartao = document.createElement("article");
-      cartao.className = "radar-card";
+cartao.className = "radar-card";
 
-      const tituloRadar = document.createElement("h3");
-      tituloRadar.textContent = oportunidade.produto;
+const imagem = document.createElement("img");
+imagem.src = oportunidade.imagem || "";
+imagem.alt = oportunidade.produto;
+imagem.loading = "lazy";
 
-      const loja = document.createElement("p");
-      loja.textContent = `Loja: ${oportunidade.loja}`;
+const conteudo = document.createElement("div");
+conteudo.className = "radar-card-content";
 
-      const descida = document.createElement("p");
-      descida.textContent =
-        `↓ ${oportunidade.percentagem.toFixed(1).replace(".", ",")}% de desconto`;
+const tituloRadar = document.createElement("h3");
+tituloRadar.textContent = oportunidade.produto;
 
-      const precoRadar = document.createElement("strong");
-      precoRadar.textContent =
-        `${oportunidade.precoAtual.toFixed(2).replace(".", ",")} €`;
+const loja = document.createElement("p");
+loja.textContent = oportunidade.loja;
 
-      cartao.append(tituloRadar, loja, descida, precoRadar);
+const precos = document.createElement("div");
+precos.className = "radar-prices";
 
-      if (oportunidade.url) {
-        const link = document.createElement("a");
-        link.href = oportunidade.url;
-        link.target = "_blank";
-        link.rel = "noopener noreferrer";
-        link.textContent = "Ver oferta";
-        cartao.appendChild(link);
-      }
+const precoAnterior = document.createElement("span");
+precoAnterior.className = "radar-old-price";
+precoAnterior.textContent =
+  `${oportunidade.precoAnterior.toFixed(2).replace(".", ",")} €`;
 
-      radar.appendChild(cartao);
+const precoRadar = document.createElement("strong");
+precoRadar.className = "radar-new-price";
+precoRadar.textContent =
+  `${oportunidade.precoAtual.toFixed(2).replace(".", ",")} €`;
+
+precos.append(precoAnterior, precoRadar);
+
+const descida = document.createElement("span");
+descida.className = "radar-discount";
+descida.textContent =
+  `↓ ${oportunidade.percentagem.toFixed(1).replace(".", ",")}%`;
+
+conteudo.append(tituloRadar, loja, precos, descida);
+
+cartao.append(imagem, conteudo);
+
+if (oportunidade.url) {
+  const link = document.createElement("a");
+  link.href = oportunidade.url;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  link.textContent = "Ver oferta →";
+  cartao.appendChild(link);
+}
+
+radar.appendChild(cartao);
     }
   }
 }
