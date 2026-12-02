@@ -724,7 +724,7 @@ botaoHistorico.onclick = async () => {
   try {
     const { data: ofertasHistorico, error } = await window.supabaseClient
       .from("offers")
-      .select("id")
+      .select("id, stores(name)")
       .eq("product_id", produto.id);
 
     if (error) throw error;
