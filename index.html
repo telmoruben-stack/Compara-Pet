@@ -815,9 +815,71 @@ detalhe.textContent = "Clica num ponto do gráfico para consultar os detalhes.";
         linha.setAttribute("stroke-linecap", "round");
         linha.setAttribute("stroke-linejoin", "round");
 
-        svg.appendChild(linha);
-        grafico.appendChild(svg);
-      }
+        
+svg.appendChild(linha);
+
+// Associar cada oferta à respetiva loja
+const nomesLojas = new Map(
+  ofertasHistorico.map(o => [
+    o.id,
+    o.stores?.name || "Loja desconhecida"
+  ])
+);
+
+// Criar pontos clicáveis
+registos.forEach((r, i) => {
+  const x = margem + (registos.length === 1
+    ? 0
+    : i * (largura - 2 * margem) / (registos.length - 1));
+
+  const y = altura - margem -
+    ((Number(r.price) - minimo) / intervalo) *
+    (altura - 2 * margem);
+
+  const ponto = document.createElementNS(
+    "http://www.w3.org/2000/svg",
+    "circle"
+  );
+
+  ponto.setAttribute("cx", x);
+  ponto.setAttribute("cy", y);
+  ponto.setAttribute("r", "5");
+  ponto.setAttribute("fill", "#176B45");
+  ponto.setAttribute("stroke", "#ffffff");
+  ponto.setAttribute("stroke-width", "2");
+  ponto.style.cursor = "pointer";
+
+  ponto.addEventListener("click", () => {
+    const loja = nomesLojas.get(r.offer_id) || "Loja desconhecida";
+    const preco = Number(r.price).toFixed(2).replace(".", ",");
+    const data = new Date(r.recorded_at).toLocaleString("pt-PT");
+
+    detalhe.replaceChildren();
+
+    const tituloDetalhe = document.createElement("strong");
+    tituloDetalhe.textContent = "Detalhes do registo";
+
+    const linhaLoja = document.createElement("p");
+    linhaLoja.textContent = `Loja: ${loja}`;
+
+    const linhaPreco = document.createElement("p");
+    linhaPreco.textContent = `Preço: ${preco} €`;
+
+    const linhaData = document.createElement("p");
+    linhaData.textContent = `Data: ${data}`;
+
+    detalhe.append(
+      tituloDetalhe,
+      linhaLoja,
+      linhaPreco,
+      linhaData
+    );
+  });
+
+  svg.appendChild(ponto);
+});
+
+grafico.appendChild(svg);
 
       const menor = Math.min(...historico.map(r => Number(r.price)));
       const ultimo = [...historico].sort(
