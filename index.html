@@ -1017,7 +1017,7 @@ mostrarHistorico(30);
 radar.replaceChildren();
 
 if (oportunidadesRadar.length === 0) {
-  radar.textContent = "Ainda não encontrámos descidas de preço iguais ou superiores a 10%.";
+  radar.textContent = "Ainda não encontrámos grandes oportunidades. Estamos atentos aos preços para te avisar quando baixarem!";;
 } else {
   oportunidadesRadar.sort(
     (a, b) => b.percentagem - a.percentagem
