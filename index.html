@@ -755,11 +755,13 @@ if (historicoAnterior && historicoAnterior.length >= 2) {
   );
 
   if (registoAnterior) {
-    const precoAnterior = Number(registoAnterior.price);
-        const percentagemDescida =
+  const precoAnterior = Number(registoAnterior.price);
+
+  if (precoAnterior > 0) {
+    const percentagemDescida =
       ((precoAnterior - precoAtual) / precoAnterior) * 100;
 
-    if (precoAnterior > 0 && percentagemDescida >= 10) {
+    if (percentagemDescida >= 10) {
       oportunidadesRadar.push({
         produto: produto.name,
         imagem: produto.image_url,
@@ -770,6 +772,7 @@ if (historicoAnterior && historicoAnterior.length >= 2) {
         url: oferta.product_url
       });
     }
+  }
     const diferenca = Math.abs(precoAtual - precoAnterior)
       .toFixed(2)
       .replace(".", ",");
