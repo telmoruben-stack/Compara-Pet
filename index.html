@@ -1013,7 +1013,69 @@ grafico.appendChild(svg);
 
     painelHistorico.replaceChildren(controlos, grafico, detalhe, resumo);
 mostrarHistorico(30);
-   
+
+  } catch (erro) {
+    console.error("Erro no histórico:", erro);
+    painelHistorico.textContent =
+      "Não foi possível carregar o histórico de preços.";
+  }
+};
+
+artigo.appendChild(botaoHistorico);
+artigo.appendChild(painelHistorico);
+
+} else {
+  preco.textContent = "Preço a consultar";
+}
+
+artigo.append(icone, titulo, descricao, preco);
+container.appendChild(artigo);
+}
+
+// Atualizar o Radar depois de analisar todos os produtos
+const radar = document.getElementById("savings-radar-products");
+radar.replaceChildren();
+
+if (oportunidadesRadar.length === 0) {
+  radar.textContent =
+    "Ainda não encontrámos grandes oportunidades. Estamos atentos aos preços para te avisar quando baixarem!";
+} else {
+  oportunidadesRadar.sort(
+    (a, b) => b.percentagem - a.percentagem
+  );
+
+  for (const oportunidade of oportunidadesRadar) {
+    const cartao = document.createElement("article");
+    cartao.className = "radar-card";
+
+    const tituloRadar = document.createElement("h3");
+    tituloRadar.textContent = oportunidade.produto;
+
+    const loja = document.createElement("p");
+    loja.textContent = `Loja: ${oportunidade.loja}`;
+
+    const descida = document.createElement("p");
+    descida.textContent =
+      `↓ ${oportunidade.percentagem.toFixed(1).replace(".", ",")}% de desconto`;
+
+    const precoRadar = document.createElement("strong");
+    precoRadar.textContent =
+      `${oportunidade.precoAtual.toFixed(2).replace(".", ",")} €`;
+
+    cartao.append(tituloRadar, loja, descida, precoRadar);
+
+    if (oportunidade.url) {
+      const link = document.createElement("a");
+      link.href = oportunidade.url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = "Ver oferta";
+      cartao.appendChild(link);
+    }
+
+    radar.appendChild(cartao);
+  }
+}
   } catch (error) {
     container.textContent = "Não foi possível carregar os produtos.";
     console.error(error);
