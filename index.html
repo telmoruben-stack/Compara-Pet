@@ -1034,8 +1034,10 @@ container.appendChild(artigo);
 
 // Atualizar o Radar depois de analisar todos os produtos
 const radar = document.getElementById("savings-radar-products");
-radar.replaceChildren();
 
+if (radar) {
+  radar.replaceChildren();;
+    
 if (oportunidadesRadar.length === 0) {
   radar.textContent =
     "Ainda não encontrámos grandes oportunidades. Estamos atentos aos preços para te avisar quando baixarem!";
