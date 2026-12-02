@@ -896,6 +896,7 @@ grafico.appendChild(svg);
         `Última atualização: ${new Date(ultimo.recorded_at).toLocaleString("pt-PT")}`;
 
       resumo.append(linhaMinimo, linhaAtualizacao);
+}
     }
 
     [7, 30, 90].forEach(dias => {
@@ -906,8 +907,9 @@ grafico.appendChild(svg);
       controlos.appendChild(botao);
     });
 
-    painelHistorico.replaceChildren(controlos, grafico, detalhe, resumo);;
-
+    painelHistorico.replaceChildren(controlos, grafico, detalhe, resumo);
+mostrarHistorico(30);
+    
   } catch (erro) {
     console.error("Erro no histórico:", erro);
     painelHistorico.textContent = "Não foi possível carregar o histórico de preços.";
