@@ -756,6 +756,12 @@ botaoHistorico.onclick = async () => {
 
     const grafico = document.createElement("div");
     const resumo = document.createElement("div");
+    const detalhe = document.createElement("div");
+detalhe.style.marginTop = "12px";
+detalhe.style.padding = "12px";
+detalhe.style.background = "#f0f7f3";
+detalhe.style.borderRadius = "8px";
+detalhe.textContent = "Clica num ponto do gráfico para consultar os detalhes.";
 
     function mostrarHistorico(dias) {
       const limite = new Date();
